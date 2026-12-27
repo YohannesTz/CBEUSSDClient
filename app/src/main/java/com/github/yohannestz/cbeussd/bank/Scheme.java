@@ -5,6 +5,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.math.BigDecimal;
+import java.util.regex.Matcher;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -103,6 +104,8 @@ public final class Scheme {
     public final List<Action> actions = new ArrayList<>();
     final String done, more;
     final Pattern total, reference;
+    /** Who texts the link to a receipt, and how that link starts. Both null if there is none. */
+    public final String sms, link;
     private final List<Pattern> recipients = new ArrayList<>();
 
     Scheme(JSONObject o) throws JSONException {
@@ -119,6 +122,9 @@ public final class Scheme {
         more = receipt == null ? null : text(receipt, "more");
         total = receipt == null ? null : pattern(receipt, "total", "amount");
         reference = receipt == null ? null : pattern(receipt, "reference", "reference");
+        link = receipt == null ? null : text(receipt, "link");
+        sms = link == null ? null : receipt.getString("sms");
+        if (link != null && !link.matches("https://[a-z0-9.-]+/([a-z0-9/]*/)?")) throw new JSONException("Bad link " + link);
         JSONArray a = o.getJSONArray("actions");
         for (int i = 0; i < a.length(); i++) {
             Action x = new Action(a.getJSONObject(i));
@@ -129,6 +135,16 @@ public final class Scheme {
             String english = k.next();
             words.add(english, w.getString(english));
         }
+    }
+
+    /** The link in the service's text about this payment, or null if the text is about something else. */
+    public String receiptLink(String body, Result r) {
+        Matcher m = Pattern.compile(Pattern.quote(link) + "[A-Za-z0-9_-]{6,64}").matcher(body);
+        if (!m.find() || r.amount.isEmpty() || !body.contains(r.account)) return null;
+        BigDecimal amount = new BigDecimal(r.amount.replace(",", ""));
+        Matcher n = Pattern.compile("(?<![\\d*])\\d[\\d,]*(?:\\.\\d+)?").matcher(body);
+        while (n.find()) if (new BigDecimal(n.group().replace(",", "")).compareTo(amount) == 0) return m.group();
+        return null;
     }
 
     private static String text(JSONObject o, String key) throws JSONException { return o.has(key) ? o.getString(key) : null; }

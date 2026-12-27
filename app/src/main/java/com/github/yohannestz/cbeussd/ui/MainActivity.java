@@ -45,14 +45,14 @@ import java.math.BigDecimal;
 
 /** The only activity. Everything a service needs to know is asked before dialling, because its session times out quickly. */
 public final class MainActivity extends Activity {
-    private static final int PHONE = 1, CONTACT = 2;
+    private static final int PHONE = 1, CONTACT = 2, PHOTOS = 3, TEXTS = 4;
 
     private FrameLayout root;
     private NavStack nav;
     private HomeScreen home;
     /** The home screen's tab, kept when it is rebuilt in another language or theme. */
     int tab;
-    private boolean revealing;
+    private boolean revealing, front;
     private final BroadcastReceiver installer = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             if (!Updates.answered(MainActivity.this, i) && nav.current() instanceof UpdateScreen) ((UpdateScreen) nav.current()).failed();
@@ -87,7 +87,7 @@ public final class MainActivity extends Activity {
         IntentFilter f = new IntentFilter(Updates.INSTALL);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(installer, f, RECEIVER_NOT_EXPORTED); else registerReceiver(installer, f);
         UssdService.onChange(this::refresh);
-        Schemes.onChange(() -> { if (nav.current() == home) refresh(); });
+        Schemes.onChange(this::offerSync);
     }
 
     private void build() {
@@ -160,8 +160,22 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] results) {
-        if (!Dialer.allowed(this) && results.length > 0 && !shouldShowRequestPermissionRationale(Manifest.permission.CALL_PHONE)) openAppInfo();
+        if (code == TEXTS && !mayReadTexts() && results.length > 0 && !shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS)) openAppInfo();
+        if (code == PHONE && !Dialer.allowed(this) && results.length > 0 && !shouldShowRequestPermissionRationale(Manifest.permission.CALL_PHONE)) openAppInfo();
         refresh();
+    }
+
+    FrameLayout root() { return root; }
+    boolean inFront() { return front; }
+
+    boolean mayReadTexts() { return checkSelfPermission(Manifest.permission.READ_SMS) == android.content.pm.PackageManager.PERMISSION_GRANTED; }
+    void askForTexts() { requestPermissions(new String[]{Manifest.permission.READ_SMS}, TEXTS); }
+
+    /** Only old phones ask for this. */
+    boolean maySavePhotos() {
+        if (Build.VERSION.SDK_INT >= 29 || checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED) return true;
+        requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, PHOTOS);
+        return false;
     }
 
     void openAccessibility() { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
@@ -180,16 +194,33 @@ public final class MainActivity extends Activity {
 
     // ---- Navigation ----
 
+    private static boolean inSession() { return UssdService.get() != null && UssdService.get().inSession(); }
+
+    /** Asks about newer bank menus, only on a quiet home screen. */
+    void offerSync() {
+        root.postDelayed(() -> {
+            if (Schemes.waiting() != null && nav.current() == home && !nav.busy() && !inSession() && !isDestroyed()) push(new SyncScreen(this));
+        }, 400);
+    }
+
     void push(Screen s) { nav.push(s); }
     void back() { nav.pop(); }
     private void refresh() { nav.current().onShow(); }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        front = false;
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        front = true;
         Schemes.refresh(this, false);
         // Only from the home screen: an update can wait until nobody is in the middle of something.
         if (nav.current() == home) Updates.check(this, r -> { if (nav.current() == home && !isDestroyed()) push(new UpdateScreen(this, r)); });
+        offerSync();
         if (nav.current() instanceof SetupScreen || nav.current() instanceof UpdateScreen) refresh();
     }
 

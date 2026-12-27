@@ -1,16 +1,20 @@
 package com.github.yohannestz.cbeussd.ui;
 
 import android.graphics.Color;
+import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.github.yohannestz.cbeussd.Lang;
 import com.github.yohannestz.cbeussd.R;
 import com.github.yohannestz.cbeussd.bank.Flow;
 import com.github.yohannestz.cbeussd.bank.Result;
 import com.github.yohannestz.cbeussd.bank.Scheme;
+import com.github.yohannestz.cbeussd.data.Texts;
 
 import java.math.BigDecimal;
 
@@ -21,6 +25,10 @@ final class ResultScreen extends Screen {
     private final Result r;
     /** May be null. */
     private final Runnable again;
+    private Button pdf;
+    private BankPdf getting;
+    private Uri file;
+    private boolean asked;
 
     ResultScreen(MainActivity act, Scheme scheme, Flow flow, Result r, Runnable again) {
         super(act);
@@ -49,8 +57,14 @@ final class ResultScreen extends Screen {
                 if (!r.account.isEmpty()) row(c, Lang.s(R.string.account), "…" + r.account, Ui.text);
                 if (!r.total.isEmpty()) row(c, Lang.s(R.string.with_fee), money(r.total), Ui.text);
                 if (!r.reference.isEmpty()) row(c, Lang.s(R.string.reference), r.reference, Ui.text);
-                when(c);
-                if (flow == null && again != null) l.addView(Ui.button(act, Lang.s(R.string.send_again), false, v -> again.run()), Ui.fill(Ui.WRAP, 20, 0, 20, 0));
+                row(c, Lang.s(R.string.when), ActivityPage.date(r.time), Ui.text);
+                // Without an ID, the bank's own words are the only proof.
+                if (r.reference.isEmpty() && !r.message.isEmpty()) c.addView(Ui.label(act, r.message, 18, Ui.muted, Ui.PLAIN), Ui.fill(Ui.WRAP, 0, 12, 0, 0));
+                LinearLayout more = Ui.row(act);
+                more.addView(screenshot(c), Ui.lp(0, Ui.MATCH, 1, 0, 0, 0, 0));
+                if (scheme.link != null) more.addView(pdf = Ui.button(act, Lang.s(R.string.pdf), false, v -> pdf()), Ui.lp(0, Ui.MATCH, 1, 10, 0, 0, 0));
+                if (flow == null && again != null) l.addView(Ui.button(act, Lang.s(R.string.send_again), false, v -> again.run()), Ui.fill(Ui.WRAP, 20, 0, 20, 10));
+                l.addView(more, Ui.fill(Ui.WRAP, 20, 0, 20, 0));
                 break;
             case UNKNOWN:
                 c = page(l, Lang.s(R.string.unknown));
@@ -89,6 +103,67 @@ final class ResultScreen extends Screen {
     }
 
     private void when(LinearLayout c) { if (flow == null) row(c, Lang.s(R.string.when), ActivityPage.day(r.time) + " " + ActivityPage.clock(r.time), Ui.text); }
+
+    /** The bank's own receipt: fetched behind this page, then handed to Share. */
+    private void pdf() {
+        if (getting != null) return;
+        if (file != null) {
+            Receipt.share(act, file, Receipt.PDF);
+            return;
+        }
+        if (!act.mayReadTexts()) {
+            Ui.ask(act, Lang.s(R.string.sms_why), Lang.s(R.string.no), Lang.s(R.string.allow), () -> {
+                asked = true;
+                act.askForTexts();
+            });
+            return;
+        }
+        if (!act.maySavePhotos()) {
+            asked = true;
+            return;
+        }
+        String link = Texts.receiptLink(act, scheme, r);
+        if (link == null) {
+            say(R.string.no_sms);
+            return;
+        }
+        pdf.setText(Lang.s(R.string.pdf_loading));
+        pdf.setAlpha(0.5f);
+        getting = new BankPdf(act.root(), scheme, link, r, u -> {
+            getting = null;
+            file = u;
+            pdf.setText(Lang.s(u == null ? R.string.pdf : R.string.share_pdf));
+            pdf.setAlpha(1);
+            if (u == null) say(R.string.pdf_failed); else if (act.inFront()) Receipt.share(act, u, Receipt.PDF);
+        });
+    }
+
+    private void say(int s) { if (act.inFront()) Ui.ask(act, Lang.s(s), null, Lang.s(R.string.done), () -> {}); }
+
+    /** Goes on by itself after the permission question. */
+    @Override
+    void onShow() {
+        if (!asked || !act.mayReadTexts()) return;
+        asked = false;
+        pdf();
+    }
+
+    @Override
+    void onClosed() { if (getting != null) getting.cancel(); }
+
+    /** Android's own screenshots are blocked because of the PIN pages. This one has only the receipt, and can be shared once saved. */
+    private Button screenshot(LinearLayout receipt) {
+        Uri[] saved = {null};
+        Button[] b = {null};
+        return b[0] = Ui.button(act, Lang.s(R.string.screenshot), false, v -> {
+            if (saved[0] != null) Receipt.share(act, saved[0]);
+            else if (act.maySavePhotos()) Receipt.save(act, receipt, Lang.s(R.string.sent), u -> {
+                Toast.makeText(act, Lang.s(u == null ? R.string.screenshot_failed : R.string.screenshot_saved), Toast.LENGTH_LONG).show();
+                saved[0] = u;
+                if (u != null) b[0].setText(Lang.s(R.string.share));
+            });
+        });
+    }
 
     private static String money(String s) { return Ui.money(new BigDecimal(s.replace(",", ""))); }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Signs app/src/main/assets/services.json into docs/services.json. Commit and push that, and phones have it within a few hours.
+# Signs app/src/main/assets/services.json into docs/services.json. Commit and push that, and phones offer it within a few hours.
 # Raise "version" in it first: phones ignore a version they already have.
 set -euo pipefail
 cd "$(dirname "$0")/.."

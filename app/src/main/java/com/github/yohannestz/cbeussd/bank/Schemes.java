@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.function.Consumer;
 
 /**
  * The newest services.json known: the one inside the app, or a later signed one from the web.
@@ -26,10 +27,13 @@ public final class Schemes {
     private static final String NAME = "services.json";
     private static final long EVERY = 6 * 3_600_000L;
 
-    private static Services current;
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private static Services current, waiting;
+    private static String waitingFile;
     private static Runnable changed = () -> {};
 
-    /** Called on the main thread when newer services arrived. */
+    /** Called on the main thread when newer services were found. */
     public static void onChange(Runnable r) { changed = r; }
 
     public static synchronized Services get(Context c) {
@@ -61,28 +65,69 @@ public final class Schemes {
         }
     }
 
-    /** Looks for newer services in the background, a few times a day at most. A running session keeps what it started with. */
+    public enum Outcome { UPDATED, NEWEST, FAILED }
+
+    /** Newer services that wait for the user's yes, or null. */
+    public static synchronized Services waiting() { return waiting; }
+
+    /** Looks for newer services in the background, a few times a day at most. They are used only after the user agreed. */
     public static void refresh(Context context, boolean now) {
         Context c = context.getApplicationContext();
         long last = Prefs.time("checked"), time = System.currentTimeMillis();
         if (!now && time >= last && time - last < EVERY) return;
         new Thread(() -> {
             try {
-                String file = Web.text(c, NAME);
-                Prefs.time("checked", time);
-                Services s = check(file);
-                int version = get(c).version;
-                Log.i("Schemes", s == null ? "Refused: not signed by us, or not understood" : "Found " + s.version + ", had " + version);
-                if (s == null || s.version <= version) return;
-                File part = new File(c.getFilesDir(), NAME + ".part");
-                Files.write(part.toPath(), file.getBytes(StandardCharsets.UTF_8));
-                Files.move(part.toPath(), new File(c.getFilesDir(), NAME).toPath(), StandardCopyOption.REPLACE_EXISTING);
-                synchronized (Schemes.class) { current = s; }
-                new Handler(Looper.getMainLooper()).post(() -> changed.run());
+                if (find(c)) MAIN.post(() -> changed.run()); else Prefs.time("checked", time);
             } catch (IOException e) {
                 Log.i("Schemes", "Not reachable: " + e);
             }
         }).start();
+    }
+
+    /** The user said yes: gets the newest services and uses them. A running session keeps what it started with. */
+    public static void sync(Context context, Consumer<Outcome> done) {
+        Context c = context.getApplicationContext();
+        new Thread(() -> {
+            Outcome o = Outcome.FAILED;
+            try {
+                o = waiting() != null || find(c) ? use(c) : Outcome.NEWEST;
+                Prefs.time("checked", System.currentTimeMillis());
+            } catch (IOException e) {
+                Log.i("Schemes", "Not synced: " + e);
+            }
+            Outcome result = o;
+            MAIN.post(() -> done.accept(result));
+        }).start();
+    }
+
+    /** Asks again after a few hours. */
+    public static synchronized void later() {
+        waiting = null;
+        Prefs.time("checked", System.currentTimeMillis());
+    }
+
+    private static boolean find(Context c) throws IOException {
+        String file = Web.text(c, NAME);
+        Services s = check(file);
+        int version = get(c).version;
+        Log.i("Schemes", s == null ? "Refused: not signed by us, or not understood" : "Found " + s.version + ", had " + version);
+        if (s == null) throw new IOException("Not usable");
+        if (s.version <= version) return false;
+        synchronized (Schemes.class) {
+            waiting = s;
+            waitingFile = file;
+        }
+        return true;
+    }
+
+    private static synchronized Outcome use(Context c) throws IOException {
+        if (waiting == null) return Outcome.NEWEST;
+        File part = new File(c.getFilesDir(), NAME + ".part");
+        Files.write(part.toPath(), waitingFile.getBytes(StandardCharsets.UTF_8));
+        Files.move(part.toPath(), new File(c.getFilesDir(), NAME).toPath(), StandardCopyOption.REPLACE_EXISTING);
+        current = waiting;
+        waiting = null;
+        return Outcome.UPDATED;
     }
 
     private static String read(InputStream in) throws IOException {

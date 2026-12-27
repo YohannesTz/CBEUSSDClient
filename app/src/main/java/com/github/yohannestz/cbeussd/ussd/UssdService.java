@@ -14,6 +14,7 @@ public final class UssdService extends AccessibilityService {
     /** Until when the answer to a question nobody waits for any more is still expected. */
     private long unwanted;
 
+    public boolean inSession() { return session != null; }
     public static UssdService get() { return running; }
     public static void onChange(Runnable r) { changed = r; }
 

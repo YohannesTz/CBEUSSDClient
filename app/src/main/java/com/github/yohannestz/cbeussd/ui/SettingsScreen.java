@@ -1,6 +1,5 @@
 package com.github.yohannestz.cbeussd.ui;
 
-import android.app.AlertDialog;
 import android.view.View;
 import android.widget.LinearLayout;
 
@@ -28,6 +27,10 @@ final class SettingsScreen extends Screen {
         return l;
     }
 
+    /** The menus may be newer now. */
+    @Override
+    void onShow() { fill(); }
+
     private void fill() {
         content.removeAllViews();
         List<Dialer.Sim> sims = Dialer.allowed(act) ? Dialer.sims(act) : java.util.Collections.emptyList();
@@ -43,14 +46,14 @@ final class SettingsScreen extends Screen {
             if (!headed) head(R.string.people);
             headed = true;
             add(Ui.tile(act, Ui.icon(act, R.drawable.msg_delete, Ui.red), Lang.s(R.string.remove_title, p.name), s.name.get(Lang.amharic) + " · " + p.number, false, v ->
-                new AlertDialog.Builder(act).setMessage(Lang.s(R.string.remove, p.name)).setNegativeButton(Lang.s(R.string.no), null)
-                        .setPositiveButton(Lang.s(R.string.yes), (d, w) -> { People.remove(s.id, p.number); fill(); }).show()));
+                Ui.ask(act, Lang.s(R.string.remove, p.name), Lang.s(R.string.no), Lang.s(R.string.yes), () -> { People.remove(s.id, p.number); fill(); })));
         }
         if (!History.isEmpty()) {
             head(R.string.activity);
-            add(Ui.button(act, Lang.s(R.string.clear_history), false, v -> new AlertDialog.Builder(act).setMessage(Lang.s(R.string.clear_history_question))
-                    .setNegativeButton(Lang.s(R.string.no), null).setPositiveButton(Lang.s(R.string.yes), (d, w) -> { History.clear(); fill(); }).show()));
+            add(Ui.button(act, Lang.s(R.string.clear_history), false, v -> Ui.ask(act, Lang.s(R.string.clear_history_question), Lang.s(R.string.no), Lang.s(R.string.yes), () -> { History.clear(); fill(); })));
         }
+        head(R.string.sync_head);
+        add(Ui.button(act, Lang.s(R.string.sync), false, v -> act.push(new SyncScreen(act))));
         head(R.string.privacy);
         content.addView(Ui.label(act, Lang.s(R.string.privacy_detail) + "\n\n" + Lang.s(R.string.version, Schemes.get(act).version), 19, Ui.muted, Ui.PLAIN), Ui.fill(Ui.WRAP, 0, 8, 0, 0));
     }

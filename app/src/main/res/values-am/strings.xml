@@ -31,7 +31,7 @@
     <string name="sent_to">ለ %1$s</string>
     <string name="account">ሂሳብ</string>
     <string name="with_fee">ከአገልግሎት ክፍያ ጋር</string>
-    <string name="reference">የማረጋገጫ ቁጥር</string>
+    <string name="reference">የግብይት ቁጥር</string>
     <string name="unknown">መላኩ አልተረጋገጠም</string>
     <string name="unknown_detail">የሚስጥር ቁጥርዎን ካስገቡ በኋላ ባንኩ መልስ አልሰጠም። ገንዘቡ ተልኮ ሊሆን ይችላል። እንደገና ከመላክዎ በፊት ቀሪ ሂሳብዎን ያረጋግጡ።</string>
     <string name="not_sent">አልተላከም</string>
@@ -55,7 +55,7 @@
     <string name="yes">አጥፋ</string>
     <string name="no">ተው</string>
     <string name="privacy">ግላዊነት</string>
-    <string name="privacy_detail">የሚስጥር ቁጥርዎ በፍጹም አይቀመጥም። ኢንተርኔት የሚጠቀመው አዲስ የባንክ ዝርዝር እና አዲስ የመተግበሪያ ስሪት ለማውረድ ብቻ ነው፤ ስለእርስዎ ምንም አይልክም። ታሪክዎ እና ገንዘብ የላኩላቸው ሰዎች ዝርዝር በዚህ ስልክ ላይ ብቻ ይቀመጣል። ይህ መተግበሪያ በኢትዮጵያ ንግድ ባንክ የተሠራ አይደለም።</string>
+    <string name="privacy_detail">የሚስጥር ቁጥርዎ በፍጹም አይቀመጥም። ኢንተርኔት የሚጠቀመው አዲስ የባንክ ዝርዝር እና አዲስ የመተግበሪያ ስሪት ለማውረድ ብቻ ነው፤ ስለእርስዎ ምንም አይልክም። የPDF ደረሰኝ ሲጠይቁ መተግበሪያው ከባንኩ መልእክት ሊንኩን አግኝቶ የባንኩን የደረሰኝ ገጽ ይከፍታል። ታሪክዎ እና ገንዘብ የላኩላቸው ሰዎች ዝርዝር በዚህ ስልክ ላይ ብቻ ይቀመጣል። ይህ መተግበሪያ በኢትዮጵያ ንግድ ባንክ የተሠራ አይደለም።</string>
     <string name="service_description">የባንኩን የUSSD መልእክቶች አንብቦ ይመልስልዎታል። CBE USSD ሲጠቀሙ ብቻ ይሠራል።</string>
     <string name="version">የባንክ ዝርዝር ስሪት %1$d</string>
     <string name="remove_title">%1$s ን አጥፋ</string>
@@ -92,4 +92,25 @@
     <string name="hide_pin">የሚስጥር ቁጥሩን ደብቅ</string>
     <string name="clear_history">ታሪኩን አጥፋ</string>
     <string name="clear_history_question">በታሪክ ውስጥ ያለው ሁሉ ከዚህ ስልክ ይጥፋ? ይህ ሊመለስ አይችልም።</string>
+    <string name="sync_head">የባንክ ዝርዝሮች</string>
+    <string name="sync">አመሳስል</string>
+    <string name="sync_question">የባንኩን ዝርዝሮች ማመሳሰል ይፈልጋሉ?</string>
+    <string name="sync_found">ባንኩ ለውጥ አድርጓል፣ አዲስ ዝርዝርም ተዘጋጅቷል። ጥቂት ሰከንዶች ብቻ ይወስዳል።</string>
+    <string name="sync_detail">ይህ የባንኩን አዲስ የአሠራር ዝርዝር ያመጣል። የማይሠራ ነገር ካለ ይህን ያድርጉ።</string>
+    <string name="syncing">በማመሳሰል ላይ…</string>
+    <string name="synced">ተጠናቋል። አዲሱ ዝርዝር ገብቷል።</string>
+    <string name="sync_newest">አዲሱ ዝርዝር አስቀድሞ አለዎት።</string>
+    <string name="sync_failed">አልተሳካም።</string>
+    <string name="sync_failed_detail">ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ። የድሮው ዝርዝር አሁንም ይሠራል።</string>
+    <string name="screenshot">ፎቶ አንሳ</string>
+    <string name="share">አጋራ</string>
+    <string name="screenshot_saved">ፎቶው ተቀምጧል</string>
+    <string name="screenshot_failed">ፎቶውን ማስቀመጥ አልተቻለም</string>
+    <string name="pdf">PDF ደረሰኝ</string>
+    <string name="pdf_loading">በማምጣት ላይ…</string>
+    <string name="pdf_failed">ባንኩ ደረሰኙን አልሰጠም። አዲስ ክፍያ ጥቂት ደቂቃዎች ሊወስድ ይችላል። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።</string>
+    <string name="everyone">ሁሉንም አሳይ</string>
+    <string name="sms_why">የPDF ደረሰኙ ሊንክ ባንኩ ለዚህ ክፍያ በላከው መልእክት ውስጥ ነው። እሱን ለማግኘት መልእክቶችን ማንበብ ይፍቀዱ። የሚነበቡት የባንኩ መልእክቶች ብቻ ናቸው፣ ምንም አይቀመጥም።</string>
+    <string name="no_sms">ለዚህ ክፍያ የባንኩ መልእክት አልተገኘም። ገና እየመጣ ሊሆን ይችላል።</string>
+    <string name="share_pdf">PDF አጋራ</string>
 </resources>

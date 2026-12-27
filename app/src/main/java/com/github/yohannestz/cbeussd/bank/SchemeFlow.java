@@ -23,7 +23,8 @@ final class SchemeFlow extends Flow {
     private final String recipient;
     private final BigDecimal amount;
     private Payment payment;
-    private String receipt = "";
+    /** The pages of the bank's last message. */
+    private final List<String> receipt = new ArrayList<>();
     private int at;
 
     SchemeFlow(Scheme scheme, List<Scheme.Rule> rules, String recipient, BigDecimal amount) {
@@ -126,7 +127,7 @@ final class SchemeFlow extends Flow {
             // Back in the menu without a receipt.
             return Step.done(about(p.canReply && !p.options.isEmpty() ? super.closed() : Result.message(p.text)));
         }
-        receipt += " " + flat(p);
+        receipt.add(p.text.replaceAll("\\s+", " "));
         reached(rules.size() - 1);
         at++;
         String more = scheme.more == null ? null : p.key(scheme.more);
@@ -149,12 +150,17 @@ final class SchemeFlow extends Flow {
         Result r = about(new Result(Result.Kind.SENT));
         r.total = find(scheme.total, "amount");
         r.reference = find(scheme.reference, "reference");
+        r.message = String.join(" ", receipt);
         return r;
     }
 
     private String find(Pattern p, String group) {
-        Matcher m = p == null ? null : p.matcher(receipt);
-        return m != null && m.find() ? m.group(group) : "";
+        if (p == null) return "";
+        Matcher m = p.matcher(String.join(" ", receipt));
+        if (m.find()) return m.group(group);
+        // Banks cut long messages anywhere, also in the middle of a number.
+        m = p.matcher(String.join("", receipt));
+        return m.find() ? m.group(group) : "";
     }
 
     private static Result mismatch(UssdPage p) {

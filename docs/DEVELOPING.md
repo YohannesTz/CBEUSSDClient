@@ -40,7 +40,7 @@ A step names a screen with `has` (words on it) or `option` (a menu entry it show
 | `balance`, `row` | reads the amount and the list with patterns |
 | `pay` | reads `name`, `amount` and `account`, checks them, and asks for the PIN |
 
-`say` is the line in the timeline. To publish a change without a new app: raise `version`, run `tools/publish-services.sh`, then commit and push `docs/services.json`.
+`say` is the line in the timeline. To publish a change without a new app: raise `version`, run `tools/publish-services.sh`, then commit and push `docs/services.json`. The app looks a few times a day and asks before using it. Settings → Bank menus → Sync does it at once.
 
 ## Releasing
 

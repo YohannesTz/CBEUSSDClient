@@ -145,6 +145,23 @@ final class Ui {
         return v;
     }
 
+    /** A question or a message in letters as big as everywhere else. {@code no} may be null. */
+    static void ask(Context c, String message, String no, String yes, Runnable go) {
+        TextView t = label(c, message, 21, text, PLAIN);
+        t.setPadding(dp(24), dp(24), dp(24), dp(8));
+        android.widget.ScrollView s = new android.widget.ScrollView(c);
+        s.addView(t);
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(c).setView(s).setNegativeButton(no, null).setPositiveButton(yes, (x, w) -> go.run()).show();
+        d.getWindow().setBackgroundDrawable(new android.graphics.drawable.InsetDrawable(round(dark ? fill : surface, 12), dp(20)));
+        for (int i : new int[]{android.app.AlertDialog.BUTTON_NEGATIVE, android.app.AlertDialog.BUTTON_POSITIVE}) {
+            Button b = d.getButton(i);
+            b.setTextSize(21);
+            b.setTextColor(text);
+            b.setTypeface(BOLD);
+            b.setMinHeight(dp(60));
+        }
+    }
+
     static ImageView back(Context c, View.OnClickListener l) { return icon(c, R.drawable.ic_back, text, Lang.s(R.string.back), l); }
 
     static TextView avatar(Context c, String name) {

@@ -91,6 +91,38 @@ public class CbeTest {
     }
 
     @Test
+    public void findsTheReceiptInTheBanksText() {
+        String text = "Dear Abebe Kebede Tola You have successfully transferred ETB 1,500.00 from account 1********1111 to account 1********2222 (SARA MAMO BEKELE)."
+                + " Your current balance is ETB 12,345.67. Thanks for Banking with CBE. https://mbreciept.cbe.com.et/a1-bcDEfGHi2j3kLMnoP4Q  for feedback: https://forms.gle/x";
+        Result r = new Result(Result.Kind.SENT);
+        r.account = "2222";
+        r.amount = "1500";
+        assertEquals("https://mbreciept.cbe.com.et/a1-bcDEfGHi2j3kLMnoP4Q", bank.receiptLink(text, r));
+        r.amount = "1111";
+        assertEquals(null, bank.receiptLink(text, r));
+        r.amount = "1500";
+        r.account = "3333";
+        assertEquals(null, bank.receiptLink(text, r));
+        r.account = "2222";
+        assertEquals(null, bank.receiptLink(text.replace("mbreciept.cbe", "mbreciept-cbe"), r));
+    }
+
+    /** With long names the bank cuts its message in the middle of the ID. */
+    @Test
+    public void joinsATransactionIdFromTwoPages() {
+        for (int cut = 2; cut <= 12; cut++) {
+            Flow f = toPin(ACCOUNT, "5");
+            step(f, PAY);
+            f.paying();
+            int at = DONE.indexOf("FT26") + cut;
+            replies(f, DONE.substring(0, at) + "\n#:Next", "#");
+            Result r = step(f, DONE.substring(at, DONE.indexOf("\n")) + CHARGE).result;
+            assertEquals("FT26361ABC2D", r.reference);
+            assertEquals("5.61", r.total);
+        }
+    }
+
+    @Test
     public void stopsWhenTheBankShowsSomethingElse() {
         assertEquals(Result.Kind.MISMATCH, step(toPin(ACCOUNT, "5"), PAY.replace("Amount:5", "Amount:50")).result.kind);
         assertEquals(Result.Kind.MISMATCH, step(toPin("1000000003333", "5"), PAY).result.kind);

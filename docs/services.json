@@ -1,6 +1,6 @@
-{"signature":"MEYCIQC0169i0O0zXkQ3NR3+HF4yYCBGyufe+Mcph+NQqmsSDgIhAOr5v8QEOna/XggiVgjGJbqCTcgs1Tow6AILiyo8LlZu","scheme":{
+{"signature":"MEYCIQD24lUl+5dk45l2HwAgxaQo2u67ISEJPNcixzj6tNI6MAIhANGB6A8uznqHjGiwFFCTpxroRB5wdq1LYFc5FPMerjfP","scheme":{
  "format": 1,
- "version": 1,
+ "version": 2,
  "services": [
   {
    "id": "cbe",
@@ -156,7 +156,9 @@
     "has": "Completed",
     "more": "Next",
     "total": "Completed ETB\\s*(?<amount>[\\d,]+(?:\\.\\d+)?)",
-    "reference": "\\b(?<reference>FT[A-Z0-9]{8,12})\\b"
+    "reference": "\\b(?<reference>FT\\d{5}[A-Z0-9]{5})",
+    "sms": "CBE",
+    "link": "https://mbreciept.cbe.com.et/"
    },
    "words": {
     "My Account": "የእኔ ሂሳብ",

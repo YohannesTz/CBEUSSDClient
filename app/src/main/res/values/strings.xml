@@ -31,7 +31,7 @@
     <string name="sent_to">to %1$s</string>
     <string name="account">Account</string>
     <string name="with_fee">Total with fee</string>
-    <string name="reference">Reference</string>
+    <string name="reference">Transaction ID</string>
     <string name="unknown">Not sure it was sent</string>
     <string name="unknown_detail">The bank did not answer after your PIN. The money may have been sent. Check your balance before you send again.</string>
     <string name="not_sent">Not sent</string>
@@ -55,7 +55,7 @@
     <string name="yes">Remove</string>
     <string name="no">Cancel</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_detail">Your PIN is never saved. The app only goes online to download newer bank menus and app versions, and sends nothing about you. Your history and the people you send to are kept on this phone only. This app is not made by the Commercial Bank of Ethiopia.</string>
+    <string name="privacy_detail">Your PIN is never saved. The app only goes online to download newer bank menus and app versions, and sends nothing about you. When you ask for a PDF receipt, the app finds the link in the bank\'s text and opens the bank\'s own receipt page. Your history and the people you send to are kept on this phone only. This app is not made by the Commercial Bank of Ethiopia.</string>
     <string name="service_description">Reads the bank\'s USSD messages and answers them for you. Works only while you use CBE USSD.</string>
     <string name="version">Bank menu version %1$d</string>
     <string name="remove_title">Remove %1$s</string>
@@ -92,4 +92,25 @@
     <string name="hide_pin">Hide the PIN</string>
     <string name="clear_history">Clear the history</string>
     <string name="clear_history_question">Remove everything in Activity from this phone? This cannot be undone.</string>
+    <string name="sync_head">Bank menus</string>
+    <string name="sync">Sync</string>
+    <string name="sync_question">Do you want to sync the bank menus?</string>
+    <string name="sync_found">The bank changed something, and a newer list is ready. It takes a few seconds.</string>
+    <string name="sync_detail">This gets the newest steps for the bank\'s menu. Do it if something stopped working.</string>
+    <string name="syncing">Syncing…</string>
+    <string name="synced">Done. You have the newest menus.</string>
+    <string name="sync_newest">You already have the newest menus.</string>
+    <string name="sync_failed">It did not work.</string>
+    <string name="sync_failed_detail">Check the internet and try again. The old menus still work.</string>
+    <string name="screenshot">Screenshot</string>
+    <string name="share">Share</string>
+    <string name="screenshot_saved">Saved in your photos</string>
+    <string name="screenshot_failed">Could not save the picture</string>
+    <string name="pdf">PDF receipt</string>
+    <string name="pdf_loading">Getting PDF…</string>
+    <string name="pdf_failed">The bank did not give the receipt. A new payment can take a few minutes. Check the internet and try again.</string>
+    <string name="everyone">Show everyone</string>
+    <string name="sms_why">The link to the PDF is in the text the bank sent for this payment. Allow reading messages to find it. Only the bank\'s texts are read, and nothing is kept.</string>
+    <string name="no_sms">The bank\'s text for this payment was not found. It may still be on its way.</string>
+    <string name="share_pdf">Share PDF</string>
 </resources>

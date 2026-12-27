@@ -10,10 +10,8 @@ import com.github.yohannestz.cbeussd.Lang;
 import com.github.yohannestz.cbeussd.R;
 import com.github.yohannestz.cbeussd.bank.Scheme;
 import com.github.yohannestz.cbeussd.bank.Schemes;
-import com.github.yohannestz.cbeussd.data.People;
 import com.github.yohannestz.cbeussd.data.Prefs;
 
-import java.util.Collections;
 import java.util.List;
 
 /** The first page: what can be done, and beside it what was done. */
@@ -90,6 +88,7 @@ final class HomeScreen extends Screen implements Pager.Listener {
     @Override
     void onShow() {
         activity.refresh();
+        act.offerSync();
         List<Scheme> all = Schemes.get(act).all;
         Scheme now = act.service();
         title.setText(all.size() > 1 ? Lang.s(R.string.app_name) : now.name.get(Lang.amharic));
@@ -102,9 +101,6 @@ final class HomeScreen extends Screen implements Pager.Listener {
         for (Scheme.Action a : now.actions) {
             add(Ui.tile(act, Ui.icon(act, icon(a.icon), a.big ? Ui.onAccent : Ui.text), a.name.get(Lang.amharic), a.detail == null ? null : a.detail.get(Lang.amharic), a.big, v -> act.run(now, a)), 12);
         }
-        List<People.Person> people = now.find(Scheme.Kind.SEND) == null ? Collections.emptyList() : People.all(now.id);
-        if (!people.isEmpty()) add(Ui.label(act, Lang.s(R.string.send_again), 22, Ui.text, Ui.BOLD), 16);
-        for (People.Person p : people) add(Ui.tile(act, Ui.avatar(act, p.name), p.name, p.number, false, v -> act.run(now, now.find(Scheme.Kind.SEND), p.name, p.number, null)), 12);
         content.addView(Ui.tile(act, Ui.icon(act, R.drawable.msg_settings, Ui.text), Lang.s(R.string.settings), null, false, v -> act.push(new SettingsScreen(act))), Ui.fill(Ui.WRAP, 0, 16, 0, 0));
     }
 

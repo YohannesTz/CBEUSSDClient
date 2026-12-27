@@ -37,6 +37,9 @@ public class UssdActivity extends Activity {
         h.postDelayed(() -> { p.dismiss(); show(); }, 700);
     }
 
+    /** Cuts the ID in two, as the bank does when names are long. */
+    private boolean split() { return "0900000002".equals(to); }
+
     private String text() {
         String end = to == null ? "" : to.substring(to.length() - 4);
         switch (at) {
@@ -50,8 +53,8 @@ public class UssdActivity extends Activity {
             case "amount": return ME + "-1111 to " + TO + "-" + end + "\nEnter Amount";
             case "reason": return ME + " 1111 to " + TO + " " + end + "\nAmount:" + amount + "\nEnter Reason";
             case "pay": return ME + " 1111 to " + TO + " " + end + "\nAmount:" + ("0900000001".equals(to) ? amount + "0" : amount) + "\nRemark:Transfer\n\nEnter PIN to pay";
-            case "done": return "Completed ETB" + amount + ".61 transfer From Abebe Kebede Tola to Sara Mamo Bekele-" + end + ". To Transfer on 27/12/2026 FT26361ABC2D Service Charge\n#:Next";
-            case "charge": return "ETB0.61\nVAT(15%)ETB0.08\n1:Back";
+            case "done": return "Completed ETB" + amount + ".61 transfer From Abebe Kebede Tola to Sara Mamo Bekele-" + end + ". To Transfer on 27/12/2026 FT2636" + (split() ? "" : "1ABC2D Service Charge") + "\n#:Next";
+            case "charge": return (split() ? "1ABC2D Service Charge" : "") + "ETB0.61\nVAT(15%)ETB0.08\n1:Back";
             case "airtime": return "Airtime\n1:For Self\n2:For Others\n3:Back";
             case "topup": return "Enter Amount";
             default: return "Invalid input";
