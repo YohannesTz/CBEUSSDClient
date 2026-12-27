@@ -28,8 +28,12 @@ public class UssdActivity extends Activity {
         go("login");
     }
 
+    /** The first calls fail: adb shell settings put global fake_fail 1 */
+    private static int failed;
+
     private void go(String next) {
-        at = next;
+        at = next.equals("login") && failed < android.provider.Settings.Global.getInt(getContentResolver(), "fake_fail", 0) ? "fail" : next;
+        if (at.equals("fail")) failed++;
         ProgressDialog p = new ProgressDialog(this);
         p.setMessage("USSD code running…");
         p.setCancelable(false);
@@ -43,6 +47,7 @@ public class UssdActivity extends Activity {
     private String text() {
         String end = to == null ? "" : to.substring(to.length() - 4);
         switch (at) {
+            case "fail": return "Connection problem or invalid MMI code.";
             case "login": return "Welcome to CBE Mobile Banking.\nPlease enter your PIN to login:";
             case "wrong": return "Wrong PIN. Please enter your PIN to login:";
             case "menu": return MENU;
@@ -62,7 +67,7 @@ public class UssdActivity extends Activity {
     }
 
     private void show() {
-        boolean last = at.equals("end");
+        boolean last = at.equals("end") || at.equals("fail");
         AlertDialog.Builder b = new AlertDialog.Builder(this).setMessage(text()).setCancelable(false);
         if (last) {
             b.setPositiveButton(android.R.string.ok, (d, w) -> finish()).show();

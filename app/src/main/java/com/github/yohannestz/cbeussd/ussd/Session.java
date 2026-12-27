@@ -28,11 +28,13 @@ public final class Session {
         void ask(Step step);
         /** {@link Flow#at} may have changed. */
         void progress();
+        /** The network gave no answer, and the code is dialled once more. */
+        void again();
         void close();
     }
 
     /** PAUSE lets the user follow along, and leaves the network a breath between answers. DIAL is longer than phones take to report a failed call. */
-    private static final long ANSWER = 40_000, DIAL = 75_000, SAME = 4_000, PAUSE = 700;
+    private static final long ANSWER = 40_000, DIAL = 75_000, SAME = 4_000, PAUSE = 700, REDIAL = 2_000;
 
     private final UssdService service;
     private final Flow flow;
@@ -41,7 +43,8 @@ public final class Session {
     private final Handler main = new Handler(Looper.getMainLooper());
     private String pin;
     private UssdDialog seen;
-    private boolean waiting = true, over;
+    private boolean waiting = true, over, redialled;
+    private String code;
     private long since;
     private int missing;
     private TelephonyManager phone;
@@ -74,6 +77,7 @@ public final class Session {
     }
 
     private void begin(String code) {
+        this.code = code;
         screen.open(service, this);
         screen.busy();
         IntentFilter f = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
@@ -99,8 +103,26 @@ public final class Session {
         Step s = flow.next(new UssdPage(d.text, d.input != null));
         // Which step, but never what was on the screen.
         Log.i("Session", "Step " + flow.at() + ": " + s.kind);
+        if (flow.at() == 0 && !redialled && s.kind == Step.Kind.DONE && s.result.kind == Result.Kind.CLOSED) {
+            redial(d);
+            return;
+        }
         screen.progress();
         answer(s);
+    }
+
+    /** Networks sometimes refuse a call soon after another one. Nothing was answered yet, not even the PIN, so one more try is safe. */
+    private void redial(UssdDialog failed) {
+        Log.i("Session", "Dialling again");
+        redialled = waiting = true;
+        since = SystemClock.uptimeMillis();
+        screen.again();
+        failed.close();
+        main.postDelayed(() -> {
+            if (over) return;
+            since = SystemClock.uptimeMillis();
+            Dialer.dial(service, code);
+        }, REDIAL);
     }
 
     private void answer(Step s) {
@@ -143,7 +165,7 @@ public final class Session {
         look();
         if (over) return;
         if (waiting) {
-            if (SystemClock.uptimeMillis() - since > (seen == null ? DIAL : ANSWER)) lost();
+            if (SystemClock.uptimeMillis() - since > (flow.at() == 0 ? DIAL : ANSWER)) lost();
         } else if (service.find() != null) {
             missing = 0;
         } else if (++missing >= 3) {

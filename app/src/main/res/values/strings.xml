@@ -113,4 +113,5 @@
     <string name="sms_why">The link to the PDF is in the text the bank sent for this payment. Allow reading messages to find it. Only the bank\'s texts are read, and nothing is kept.</string>
     <string name="no_sms">The bank\'s text for this payment was not found. It may still be on its way.</string>
     <string name="share_pdf">Share PDF</string>
+    <string name="dialling_again">The network did not answer. Calling the bank again… No money has been sent.</string>
 </resources>

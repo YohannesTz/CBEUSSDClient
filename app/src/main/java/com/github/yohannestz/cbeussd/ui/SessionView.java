@@ -114,6 +114,12 @@ final class SessionView implements Session.Screen {
         wait(true);
     }
 
+    @Override
+    public void again() {
+        wait(true);
+        note.setText(Lang.s(R.string.dialling_again));
+    }
+
     private void wait(boolean on) {
         root.removeCallbacks(slow);
         if (note != null) note.setText("");
