@@ -1,0 +1,11 @@
+{"signature":"MEUCIQCUfoKQwWMrMsdud9g0ll24aQTgrluF/GmsLP1zfc3OwAIgSHBXtfzORal5GHqRN1U+cRZY46R+5PRnYV97S9BD33c=","scheme":{
+ "version": "1.1",
+ "code": 2,
+ "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.1/CBE-USSD-1.1.apk",
+ "size": 82386,
+ "sha256": "bc9afa9c7df0bae96c80784bd06e263745aa41b590b81d3f181450279cbd2e4f",
+ "notes": {
+  "en": "- A timeline shows each step while the app talks to the bank, and where it stopped\n- Tells you when the network does not answer\n- Try again keeps the person and the amount\n- New versions are offered inside the app",
+  "am": "• ከባንኩ ጋር ሲገናኙ እያንዳንዱ ደረጃ እና የቆመበት ቦታ ይታያል\n• ኔትወርኩ መልስ ካልሰጠ ይነግርዎታል\n• እንደገና ሲሞክሩ ተቀባዩ እና መጠኑ እንደነበሩ ይቆያሉ\n• አዲስ ስሪት ሲኖር በመተግበሪያው ውስጥ ይቀርባል"
+ }
+}}
