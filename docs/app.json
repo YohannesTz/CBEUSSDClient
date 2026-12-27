@@ -1,11 +1,11 @@
-{"signature":"MEYCIQDBrkCEEOIOrmZ174ompqS9b2PcqdmWgTcurCeyB3/3MwIhAK7EnUFGekvRFvsDoewmesScCsh84vRLY5qFejvLKD1g","scheme":{
- "version": "1.2",
- "code": 3,
- "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.2/CBE-USSD-1.2.apk",
- "size": 89722,
- "sha256": "36d7796ed192b2dd7dbf83f7a60b04e761e501b5d2844341328918cc58079a48",
+{"signature":"MEUCIF7D+VeMrKLo7JPlzVzSvNB37s2gFW75W1X2sIq+bz8ZAiEA2pLm+WtouwvxAA4xFXTVULAD2eINYeNDZpzhUCnDiOk=","scheme":{
+ "version": "1.3",
+ "code": 4,
+ "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.3/CBE-USSD-1.3.apk",
+ "size": 101186,
+ "sha256": "4d7bb6b54b34b18c343641cb09a6b965109daf5135b3a7323347284daca7a257",
  "notes": {
-  "en": "- Activity: everything you sent, by day, with the bank's own latest list\n- Tap a payment to see its reference or to send again\n- An eye shows the PIN while you type it",
-  "am": "• ታሪክ፦ የላኩት ገንዘብ ሁሉ በየቀኑ፣ ከባንኩ ዝርዝር ጋር\n• የማረጋገጫ ቁጥሩን ለማየት ወይም እንደገና ለመላክ ክፍያውን ይጫኑ\n• የዓይን ምልክቱ የሚያስገቡትን የሚስጥር ቁጥር ያሳያል"
+  "en": "- Transaction ID on every receipt and in Activity\n- Screenshot: saves the receipt as a picture to keep or share\n- PDF receipt: gets the bank's own receipt and opens Share\n- Send again is now in Activity\n- The app asks before it syncs new bank menus. Also in Settings",
+  "am": "• የግብይት ቁጥር በእያንዳንዱ ደረሰኝ እና በታሪክ ውስጥ\n• ፎቶ አንሳ፦ ደረሰኙን በፎቶ ያስቀምጣል፣ ማጋራትም ይቻላል\n• PDF ደረሰኝ፦ የባንኩን ደረሰኝ አምጥቶ ለማጋራት ይከፍታል\n• እንደገና ላክ አሁን በታሪክ ውስጥ ነው\n• አዲስ የባንክ ዝርዝር ከማመሳሰሉ በፊት ይጠይቃል። በቅንብሮች ውስጥም አለ"
  }
 }}
