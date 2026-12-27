@@ -44,7 +44,7 @@ A step names a screen with `has` (words on it) or `option` (a menu entry it show
 
 ## Releasing
 
-Raise the version in `app/build.gradle`, write `docs/releases/<version>.json`, commit, push, and run `tools/release.sh`. Installed apps offer the update once a day at most.
+Raise the version in `app/build.gradle`, write `docs/releases/<version>.json`, commit, push, and run `tools/release.sh`. Installed apps look for it every time they open. "Later" keeps that version quiet for a day.
 
 Both published files are signed with `scheme-key.pem`, and the APK with `keystore.properties`. Neither is in this repository. Without the first, phones refuse new menus; without the second, they refuse new versions.
 

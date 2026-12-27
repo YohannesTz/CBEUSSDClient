@@ -110,7 +110,7 @@ final class UpdateScreen extends Screen implements Updates.Listener {
     @Override
     void onClosed() {
         gone = true;
-        Updates.later();
+        Updates.later(release);
     }
 
     /** An arrow coming down, with the download around it. */

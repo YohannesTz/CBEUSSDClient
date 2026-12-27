@@ -43,24 +43,27 @@ public final class Updates {
         void failed();
     }
 
-    /** At most once a day, and not for a day after "Later". */
+    /** Every time the app opens: it is one tiny file. After "Later" that version stays quiet for a day, but not a newer one. */
     public static void check(Context context, Consumer<Release> found) {
         Context c = context.getApplicationContext();
-        long now = System.currentTimeMillis(), last = Prefs.time("updates");
-        if (now >= last && now - last < DAY) return;
         new Thread(() -> {
             try {
                 Release r = Release.open(Web.text(c, "app.json"));
                 Log.i("Updates", r == null ? "Refused: not signed by us" : "Newest is " + r.version);
                 if (r == null) return;
-                if (r.code > installed(c)) MAIN.post(() -> found.accept(r)); else Prefs.time("updates", now);
+                long ago = System.currentTimeMillis() - Prefs.time("later");
+                boolean quiet = r.code <= Prefs.time("laterCode") && ago >= 0 && ago < DAY;
+                if (r.code > installed(c) && !quiet) MAIN.post(() -> found.accept(r));
             } catch (IOException e) {
                 Log.i("Updates", "Not reachable: " + e);
             }
         }).start();
     }
 
-    public static void later() { Prefs.time("updates", System.currentTimeMillis()); }
+    public static void later(Release r) {
+        Prefs.time("later", System.currentTimeMillis());
+        Prefs.time("laterCode", r.code);
+    }
 
     @SuppressWarnings("deprecation")
     private static long code(PackageInfo p) { return Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode; }
