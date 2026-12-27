@@ -6,6 +6,8 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -22,6 +24,9 @@ final class Keypad extends LinearLayout {
     private final TextView value, problem;
     private final StringBuilder typed = new StringBuilder();
     private final Button go;
+    /** Only in a PIN pad. Hidden again whenever the pad is emptied. */
+    private ImageView eye;
+    private boolean revealed;
 
     Keypad(Context c, Kind kind, String action, Consumer<String> done) {
         super(c);
@@ -32,8 +37,20 @@ final class Keypad extends LinearLayout {
         value.setGravity(Gravity.CENTER);
         value.setMaxLines(1);
         value.setAutoSizeTextTypeUniformWithConfiguration(20, 36, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        value.setBackground(Ui.round(Ui.fill, 12));
-        addView(value, Ui.fill(64, 0, 0, 0, 0));
+        FrameLayout box = new FrameLayout(c);
+        box.setBackground(Ui.round(Ui.fill, 12));
+        box.addView(value, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        if (kind == Kind.PIN) {
+            // The same room on both sides keeps the dots in the middle.
+            value.setPadding(Ui.dp(64), 0, Ui.dp(64), 0);
+            eye = Ui.icon(c, R.drawable.ic_eye, Ui.text, "", v -> {
+                revealed = !revealed;
+                show();
+            });
+            box.addView(eye, new FrameLayout.LayoutParams(Ui.dp(64), Ui.MATCH, Gravity.END));
+            if (Build.VERSION.SDK_INT >= 34) value.setAccessibilityDataSensitive(ACCESSIBILITY_DATA_SENSITIVE_YES);
+        }
+        addView(box, Ui.fill(64, 0, 0, 0, 0));
         problem = Ui.label(c, "", 18, Ui.red, Ui.BOLD);
         problem.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
         problem.setVisibility(GONE);
@@ -88,6 +105,7 @@ final class Keypad extends LinearLayout {
     void set(String s) {
         typed.setLength(0);
         typed.append(s);
+        if (s.isEmpty()) revealed = false;
         show();
     }
 
@@ -100,7 +118,11 @@ final class Keypad extends LinearLayout {
         problem(null);
         String s = typed.toString();
         if (kind == Kind.PIN) {
-            value.setText(String.join("  ", java.util.Collections.nCopies(s.length(), "●")));
+            value.setText(revealed ? s.replaceAll("(?<=.)(?=.)", " ") : String.join("  ", java.util.Collections.nCopies(s.length(), "●")));
+            // Never read out, and not in reach of other accessibility services while it can be read.
+            value.setImportantForAccessibility(revealed ? IMPORTANT_FOR_ACCESSIBILITY_NO : IMPORTANT_FOR_ACCESSIBILITY_YES);
+            eye.setImageResource(revealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
+            eye.setContentDescription(Lang.s(revealed ? R.string.hide_pin : R.string.show_pin));
             value.setContentDescription(Lang.s(R.string.pin_digits, s.length()));
         } else if (kind == Kind.AMOUNT) {
             int dot = s.indexOf('.');

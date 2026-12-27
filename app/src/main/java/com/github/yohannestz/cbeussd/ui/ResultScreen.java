@@ -16,8 +16,10 @@ import java.math.BigDecimal;
 
 final class ResultScreen extends Screen {
     private final Scheme scheme;
+    /** Null when looking back at an older result. */
     private final Flow flow;
     private final Result r;
+    /** May be null. */
     private final Runnable again;
 
     ResultScreen(MainActivity act, Scheme scheme, Flow flow, Result r, Runnable again) {
@@ -47,11 +49,14 @@ final class ResultScreen extends Screen {
                 if (!r.account.isEmpty()) row(c, Lang.s(R.string.account), "…" + r.account, Ui.text);
                 if (!r.total.isEmpty()) row(c, Lang.s(R.string.with_fee), money(r.total), Ui.text);
                 if (!r.reference.isEmpty()) row(c, Lang.s(R.string.reference), r.reference, Ui.text);
+                when(c);
+                if (flow == null && again != null) l.addView(Ui.button(act, Lang.s(R.string.send_again), false, v -> again.run()), Ui.fill(Ui.WRAP, 20, 0, 20, 0));
                 break;
             case UNKNOWN:
                 c = page(l, Lang.s(R.string.unknown));
                 mark(c, "?", 0xFFB35A12);
                 center(c, Lang.s(R.string.unknown_detail), 22, Ui.text);
+                payment(c);
                 Scheme.Action check = scheme.find(Scheme.Kind.BALANCE);
                 if (check != null) l.addView(Ui.button(act, check.name.get(Lang.amharic), true, v -> { act.back(); act.run(scheme, check); }), Ui.fill(Ui.WRAP, 20, 0, 20, 0));
                 break;
@@ -70,10 +75,20 @@ final class ResultScreen extends Screen {
             default:
                 c = page(l, Lang.s(R.string.bank_says));
                 center(c, scheme.words.of(r.message, Lang.amharic), 24, Ui.text);
+                payment(c);
         }
         l.addView(Ui.button(act, Lang.s(R.string.done), r.kind != Result.Kind.UNKNOWN && r.kind != Result.Kind.CLOSED, v -> act.back()), Ui.fill(Ui.WRAP, 20, 10, 20, 12));
         return l;
     }
+
+    /** What it was about, if that is known. */
+    private void payment(LinearLayout c) {
+        if (r.amount.isEmpty()) return;
+        row(c, Lang.s(R.string.to, r.name), money(r.amount), Ui.text);
+        when(c);
+    }
+
+    private void when(LinearLayout c) { if (flow == null) row(c, Lang.s(R.string.when), ActivityPage.day(r.time) + " " + ActivityPage.clock(r.time), Ui.text); }
 
     private static String money(String s) { return Ui.money(new BigDecimal(s.replace(",", ""))); }
 

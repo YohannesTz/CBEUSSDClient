@@ -33,6 +33,7 @@ import com.github.yohannestz.cbeussd.bank.Flow;
 import com.github.yohannestz.cbeussd.bank.Result;
 import com.github.yohannestz.cbeussd.bank.Scheme;
 import com.github.yohannestz.cbeussd.bank.Schemes;
+import com.github.yohannestz.cbeussd.data.History;
 import com.github.yohannestz.cbeussd.data.People;
 import com.github.yohannestz.cbeussd.data.Prefs;
 import com.github.yohannestz.cbeussd.update.Updates;
@@ -49,6 +50,8 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private NavStack nav;
     private HomeScreen home;
+    /** The home screen's tab, kept when it is rebuilt in another language or theme. */
+    int tab;
     private boolean revealing;
     private final BroadcastReceiver installer = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -126,11 +129,21 @@ public final class MainActivity extends Activity {
         if (!ready()) return;
         Flow f = a.start(number, amount);
         Runnable again = () -> run(s, a, name, number, amount);
-        Session.start(UssdService.get(), s.code, f, pin, new SessionView(s, f, steps), r -> ended(s, f, r, number, again));
+        Session.start(UssdService.get(), s.code, f, pin, new SessionView(s, f, steps), r -> ended(s, a, f, r, number, again));
     }
 
-    private void ended(Scheme s, Flow f, Result r, String number, Runnable again) {
-        if (r != null && r.kind == Result.Kind.SENT) People.used(s.id, r.name, number);
+    private void ended(Scheme s, Scheme.Action a, Flow f, Result r, String number, Runnable again) {
+        if (r != null) {
+            r.service = s.id;
+            r.number = number == null ? "" : number;
+            r.time = System.currentTimeMillis();
+            if (r.kind == Result.Kind.SENT) People.used(s.id, r.name, number);
+            if (f.mayHavePaid() || r.kind == Result.Kind.BALANCE) {
+                // Paid through the service's own menu: only its name is known.
+                if (r.name.isEmpty()) r.name = a.name.get(Lang.amharic);
+                History.add(r);
+            }
+        }
         nav.home();
         if (r == null) return;
         // Something unexpected may mean that the service changed its menu.

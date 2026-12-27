@@ -15,10 +15,13 @@ public final class Result {
 
     public final Kind kind;
     public String message = "", name = "", account = "", amount = "", total = "", reference = "";
+    /** Filled in by the app: which service, what the user typed as the recipient, and when. */
+    public String service = "", number = "";
+    public long time;
     /** Newest first: signed amount and day/month, as the bank writes them. */
     public final List<String[]> transactions = new ArrayList<>();
 
-    Result(Kind kind) { this.kind = kind; }
+    public Result(Kind kind) { this.kind = kind; }
 
     static Result message(String text) {
         Result r = new Result(Kind.MESSAGE);

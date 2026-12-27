@@ -55,7 +55,7 @@
     <string name="yes">አጥፋ</string>
     <string name="no">ተው</string>
     <string name="privacy">ግላዊነት</string>
-    <string name="privacy_detail">የሚስጥር ቁጥርዎ በፍጹም አይቀመጥም። ኢንተርኔት የሚጠቀመው አዲስ የባንክ ዝርዝር እና አዲስ የመተግበሪያ ስሪት ለማውረድ ብቻ ነው፤ ስለእርስዎ ምንም አይልክም። ገንዘብ የላኩላቸው ሰዎች ዝርዝር በዚህ ስልክ ላይ ብቻ ይቀመጣል። ይህ መተግበሪያ በኢትዮጵያ ንግድ ባንክ የተሠራ አይደለም።</string>
+    <string name="privacy_detail">የሚስጥር ቁጥርዎ በፍጹም አይቀመጥም። ኢንተርኔት የሚጠቀመው አዲስ የባንክ ዝርዝር እና አዲስ የመተግበሪያ ስሪት ለማውረድ ብቻ ነው፤ ስለእርስዎ ምንም አይልክም። ታሪክዎ እና ገንዘብ የላኩላቸው ሰዎች ዝርዝር በዚህ ስልክ ላይ ብቻ ይቀመጣል። ይህ መተግበሪያ በኢትዮጵያ ንግድ ባንክ የተሠራ አይደለም።</string>
     <string name="service_description">የባንኩን የUSSD መልእክቶች አንብቦ ይመልስልዎታል። CBE USSD ሲጠቀሙ ብቻ ይሠራል።</string>
     <string name="version">የባንክ ዝርዝር ስሪት %1$d</string>
     <string name="remove_title">%1$s ን አጥፋ</string>
@@ -79,4 +79,17 @@
     <string name="downloaded">ወርዷል። በሚቀጥለው መስኮት ላይ ማዘመንን ያረጋግጡ።</string>
     <string name="update_failed">ማዘመን አልተቻለም። ኢንተርኔትዎን አረጋግጠው እንደገና ይሞክሩ።</string>
     <string name="update_allow">CBE USSD ዝማኔዎችን እንዲጭን ይፍቀዱ፣ ከዚያ ተመልሰው ይምጡ።</string>
+    <string name="home">መነሻ</string>
+    <string name="activity">ታሪክ</string>
+    <string name="tab">%1$s፣ ትር %2$d ከ%3$d</string>
+    <string name="today">ዛሬ</string>
+    <string name="yesterday">ትናንት</string>
+    <string name="bank_list">ከባንኩ የተገኘ · %1$s</string>
+    <string name="unsure">አልተረጋገጠም</string>
+    <string name="when">ጊዜ</string>
+    <string name="no_history">የሚልኩት ገንዘብ እዚህ ይዘረዘራል። የባንኩን ዝርዝር ለማየት ቀሪ ሂሳብዎን ይመልከቱ።</string>
+    <string name="show_pin">የሚስጥር ቁጥሩን አሳይ</string>
+    <string name="hide_pin">የሚስጥር ቁጥሩን ደብቅ</string>
+    <string name="clear_history">ታሪኩን አጥፋ</string>
+    <string name="clear_history_question">በታሪክ ውስጥ ያለው ሁሉ ከዚህ ስልክ ይጥፋ? ይህ ሊመለስ አይችልም።</string>
 </resources>

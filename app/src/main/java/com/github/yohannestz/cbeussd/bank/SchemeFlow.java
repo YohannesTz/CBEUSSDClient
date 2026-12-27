@@ -124,7 +124,7 @@ final class SchemeFlow extends Flow {
     private Step afterPaying(UssdPage p) {
         if (receipt.isEmpty() && !p.has(scheme.done)) {
             // Back in the menu without a receipt.
-            return Step.done(p.canReply && !p.options.isEmpty() ? super.closed() : Result.message(p.text));
+            return Step.done(about(p.canReply && !p.options.isEmpty() ? super.closed() : Result.message(p.text)));
         }
         receipt += " " + flat(p);
         reached(rules.size() - 1);
@@ -134,13 +134,19 @@ final class SchemeFlow extends Flow {
     }
 
     @Override
-    public Result closed() { return receipt.isEmpty() ? super.closed() : sent(); }
+    public Result closed() { return receipt.isEmpty() ? about(super.closed()) : sent(); }
 
-    private Result sent() {
-        Result r = new Result(Result.Kind.SENT);
+    /** Says which payment the result is about, once there is one. */
+    private Result about(Result r) {
+        if (payment == null) return r;
         r.name = payment.name;
         r.account = payment.account;
         r.amount = payment.amount.toPlainString();
+        return r;
+    }
+
+    private Result sent() {
+        Result r = about(new Result(Result.Kind.SENT));
         r.total = find(scheme.total, "amount");
         r.reference = find(scheme.reference, "reference");
         return r;

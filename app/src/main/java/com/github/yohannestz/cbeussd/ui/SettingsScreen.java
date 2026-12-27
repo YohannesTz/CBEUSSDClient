@@ -8,6 +8,7 @@ import com.github.yohannestz.cbeussd.Lang;
 import com.github.yohannestz.cbeussd.R;
 import com.github.yohannestz.cbeussd.bank.Scheme;
 import com.github.yohannestz.cbeussd.bank.Schemes;
+import com.github.yohannestz.cbeussd.data.History;
 import com.github.yohannestz.cbeussd.data.People;
 import com.github.yohannestz.cbeussd.data.Prefs;
 import com.github.yohannestz.cbeussd.ussd.Dialer;
@@ -44,6 +45,11 @@ final class SettingsScreen extends Screen {
             add(Ui.tile(act, Ui.icon(act, R.drawable.msg_delete, Ui.red), Lang.s(R.string.remove_title, p.name), s.name.get(Lang.amharic) + " · " + p.number, false, v ->
                 new AlertDialog.Builder(act).setMessage(Lang.s(R.string.remove, p.name)).setNegativeButton(Lang.s(R.string.no), null)
                         .setPositiveButton(Lang.s(R.string.yes), (d, w) -> { People.remove(s.id, p.number); fill(); }).show()));
+        }
+        if (!History.isEmpty()) {
+            head(R.string.activity);
+            add(Ui.button(act, Lang.s(R.string.clear_history), false, v -> new AlertDialog.Builder(act).setMessage(Lang.s(R.string.clear_history_question))
+                    .setNegativeButton(Lang.s(R.string.no), null).setPositiveButton(Lang.s(R.string.yes), (d, w) -> { History.clear(); fill(); }).show()));
         }
         head(R.string.privacy);
         content.addView(Ui.label(act, Lang.s(R.string.privacy_detail) + "\n\n" + Lang.s(R.string.version, Schemes.get(act).version), 19, Ui.muted, Ui.PLAIN), Ui.fill(Ui.WRAP, 0, 8, 0, 0));

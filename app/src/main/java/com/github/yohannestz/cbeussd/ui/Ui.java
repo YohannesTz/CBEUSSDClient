@@ -150,9 +150,11 @@ final class Ui {
     static TextView avatar(Context c, String name) {
         TextView t = label(c, name.isEmpty() ? "" : name.substring(0, 1).toUpperCase(Locale.ROOT), 22, Color.WHITE, BOLD);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(round(AVATARS[Math.floorMod(name.hashCode(), AVATARS.length)], 24));
+        t.setBackground(round(avatarColor(name), 24));
         return t;
     }
+
+    static int avatarColor(String name) { return AVATARS[Math.floorMod(name.hashCode(), AVATARS.length)]; }
 
     static LinearLayout column(Context c) {
         LinearLayout l = new LinearLayout(c);

@@ -116,6 +116,7 @@ public class CbeTest {
         assertEquals(Result.Kind.CLOSED, f.closed().kind);
         f.paying();
         assertEquals(Result.Kind.UNKNOWN, f.closed().kind);
+        assertEquals("Sara M. B", f.closed().name);
         assertEquals(Result.Kind.UNKNOWN, step(f, MENU).result.kind);
         assertEquals("Insufficient balance", f.next(new UssdPage("Insufficient balance", false)).result.message);
         step(f, DONE);

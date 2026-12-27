@@ -16,8 +16,12 @@ import com.github.yohannestz.cbeussd.data.Prefs;
 import java.util.Collections;
 import java.util.List;
 
-final class HomeScreen extends Screen {
+/** The first page: what can be done, and beside it what was done. */
+final class HomeScreen extends Screen implements Pager.Listener {
     private LinearLayout content;
+    private Tabs tabs;
+    private Pager pager;
+    private ActivityPage activity;
     private TextView title;
     private DayNightDrawable dayNight;
 
@@ -41,7 +45,14 @@ final class HomeScreen extends Screen {
         content.setPadding(Ui.dp(20), Ui.dp(4), Ui.dp(20), Ui.dp(20));
         ScrollView s = new ScrollView(act);
         s.addView(content);
-        l.addView(s, Ui.lp(Ui.MATCH, 0, 1, 0, 0, 0, 0));
+        tabs = new Tabs(act, new String[]{Lang.s(R.string.home), Lang.s(R.string.activity)}, i -> { if (i != pager.page()) pager.go(i); });
+        l.addView(tabs, Ui.fill(56, 0, 0, 0, 8));
+        pager = new Pager(act, this);
+        pager.addView(s, Ui.MATCH, Ui.MATCH);
+        pager.addView(activity = new ActivityPage(act), Ui.MATCH, Ui.MATCH);
+        l.addView(pager, Ui.lp(Ui.MATCH, 0, 1, 0, 0, 0, 0));
+        pager.start(act.tab);
+        tabs.name(act.tab);
         onShow();
         return l;
     }
@@ -55,6 +66,22 @@ final class HomeScreen extends Screen {
         }
     }
 
+    @Override public boolean ready(int page) { return true; }
+    @Override public void moved(float at) { tabs.move(at); }
+
+    @Override
+    public void settled(int page) {
+        act.tab = page;
+        tabs.name(page);
+    }
+
+    @Override
+    boolean onBack() {
+        if (pager.page() == 0) return false;
+        pager.go(0);
+        return true;
+    }
+
     void turnDayNight() {
         dayNight.setNight(!Ui.dark);
         dayNight.animateTo(Ui.dark);
@@ -62,6 +89,7 @@ final class HomeScreen extends Screen {
 
     @Override
     void onShow() {
+        activity.refresh();
         List<Scheme> all = Schemes.get(act).all;
         Scheme now = act.service();
         title.setText(all.size() > 1 ? Lang.s(R.string.app_name) : now.name.get(Lang.amharic));
