@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "version": 1,
+  "services": [
+    {
+      "id": "cbe",
+      "name": {
+        "en": "CBE",
+        "am": "ንግድ ባንክ"
+      },
+      "code": "*889#",
+      "login": "PIN to login",
+      "recipient": {
+        "patterns": [
+          "0[79]\\d{8}",
+          "1000\\d{9}"
+        ],
+        "hint": {
+          "en": "An account number has 13 digits and starts with 1000. A phone number starts with 09 or 07.",
+          "am": "የሂሳብ ቁጥር 13 አሃዝ ሲሆን በ1000 ይጀምራል። ስልክ ቁጥር በ09 ወይም በ07 ይጀምራል።"
+        }
+      },
+      "actions": [
+        {
+          "kind": "balance",
+          "icon": "card",
+          "big": true,
+          "name": {
+            "en": "Check balance",
+            "am": "ቀሪ ሂሳብ"
+          },
+          "detail": {
+            "en": "See how much you have",
+            "am": "ያለዎትን ገንዘብ ይመልከቱ"
+          },
+          "steps": [
+            {
+              "say": {
+                "en": "Open My Account",
+                "am": "የእኔ ሂሳብን መክፈት"
+              },
+              "option": "My Account",
+              "press": "My Account"
+            },
+            {
+              "say": {
+                "en": "Choose your account",
+                "am": "ሂሳብዎን መምረጥ"
+              },
+              "has": "Select Account",
+              "account": true
+            },
+            {
+              "say": {
+                "en": "Read the balance",
+                "am": "ቀሪ ሂሳብን ማንበብ"
+              },
+              "has": "Available Balance",
+              "balance": "Available Balance is ETB\\s*(?<amount>[\\d,]+(?:\\.\\d+)?)",
+              "row": "(?<amount>[+-][\\d,]+(?:\\.\\d+)?) on (?<date>\\d{1,2}/\\d{1,2})"
+            }
+          ]
+        },
+        {
+          "kind": "send",
+          "icon": "person",
+          "big": true,
+          "name": {
+            "en": "Send money",
+            "am": "ገንዘብ ላክ"
+          },
+          "detail": {
+            "en": "To a CBE account or phone number",
+            "am": "ወደ ንግድ ባንክ ሂሳብ ወይም ስልክ ቁጥር"
+          },
+          "steps": [
+            {
+              "say": {
+                "en": "Open transfers",
+                "am": "ማስተላለፊያውን መክፈት"
+              },
+              "option": "My Account",
+              "press": "Transfer to CBE Account"
+            },
+            {
+              "say": {
+                "en": "Choose your account",
+                "am": "ሂሳብዎን መምረጥ"
+              },
+              "has": "Transfer from CBE Account",
+              "account": true
+            },
+            {
+              "say": {
+                "en": "To: {recipient}",
+                "am": "ተቀባይ፦ {recipient}"
+              },
+              "has": "Phone OR account",
+              "type": "{recipient}"
+            },
+            {
+              "say": {
+                "en": "Amount: {amount} birr",
+                "am": "መጠን፦ {amount} ብር"
+              },
+              "has": "Enter Amount",
+              "type": "{amount}"
+            },
+            {
+              "has": "Enter Reason",
+              "type": "Transfer"
+            },
+            {
+              "say": {
+                "en": "You confirm",
+                "am": "እርስዎ ያረጋግጣሉ"
+              },
+              "has": "Enter PIN to pay",
+              "pay": "\\d{4} to (?<name>.+?) ETB .*?(?<account>\\d{4}) Amount\\s*:\\s*(?<amount>[\\d,]+(?:\\.\\d+)?)"
+            }
+          ]
+        },
+        {
+          "kind": "menu",
+          "icon": "chart",
+          "name": {
+            "en": "Airtime",
+            "am": "የአየር ሰዓት"
+          },
+          "steps": [
+            {
+              "say": {
+                "en": "Open airtime",
+                "am": "የአየር ሰዓትን መክፈት"
+              },
+              "option": "My Account",
+              "press": "Airtime"
+            }
+          ]
+        },
+        {
+          "kind": "menu",
+          "icon": "clock",
+          "name": {
+            "en": "All services",
+            "am": "ሁሉም አገልግሎቶች"
+          },
+          "detail": {
+            "en": "The bank's full menu",
+            "am": "የባንኩ ሙሉ ዝርዝር"
+          },
+          "steps": []
+        }
+      ],
+      "receipt": {
+        "has": "Completed",
+        "more": "Next",
+        "total": "Completed ETB\\s*(?<amount>[\\d,]+(?:\\.\\d+)?)",
+        "reference": "\\b(?<reference>FT[A-Z0-9]{8,12})\\b"
+      },
+      "words": {
+        "My Account": "የእኔ ሂሳብ",
+        "Transfer to CBE Account": "ወደ ንግድ ባንክ ሂሳብ ላክ",
+        "Beneficiary": "ተቀባዮች",
+        "Own Account Transfer": "በራሴ ሂሳቦች መካከል አዛውር",
+        "CBE Fast Loan": "ፈጣን ብድር",
+        "ATM Cash Out": "ከኤቲኤም ገንዘብ ማውጣት",
+        "Airtime": "የአየር ሰዓት",
+        "Other Transfers": "ሌሎች ዝውውሮች",
+        "CBEBirr": "ሲቢኢ ብር",
+        "Next": "ቀጣይ",
+        "Back": "ተመለስ",
+        "Select Account": "ሂሳብ ይምረጡ",
+        "Transfer from CBE Account": "ከየትኛው ሂሳብ ይላክ?",
+        "Saving Account": "የቁጠባ ሂሳብ",
+        "Transactions": "የቅርብ ጊዜ እንቅስቃሴዎች",
+        "Enter Amount": "የገንዘቡን መጠን ያስገቡ",
+        "Enter Reason": "ምክንያት ያስገቡ",
+        "Please enter Phone OR account you want to transfer": "የሚልኩለትን ስልክ ወይም የሂሳብ ቁጥር ያስገቡ",
+        "Enter PIN to pay": "ለመክፈል የሚስጥር ቁጥርዎን ያስገቡ",
+        "For Self": "ለራሴ",
+        "For Others": "ለሌላ ሰው"
+      }
+    }
+  ]
+}

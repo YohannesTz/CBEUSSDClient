@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+// Release signing comes from keystore.properties, which git ignores. Without it, release builds are unsigned.
+def signing = new Properties()
+def signingFile = rootProject.file('keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'com.github.yohannestz.cbeussd'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.github.yohannestz.cbeussd'
+        minSdk 26
+        targetSdk 35
+        versionCode((project.findProperty('versionCode') ?: '2') as int)
+        versionName((project.findProperty('versionName') ?: '1.1') as String)
+    }
+    signingConfigs {
+        if (signingFile.exists()) release {
+            storeFile rootProject.file(signing.storeFile)
+            storePassword signing.storePassword
+            keyAlias signing.keyAlias
+            keyPassword signing.keyPassword
+            enableV3Signing true
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.findByName('release')
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}

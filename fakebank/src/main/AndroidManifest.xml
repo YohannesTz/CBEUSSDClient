@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Fake bank">
+        <activity android:name=".UssdActivity" android:exported="true" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar" />
+    </application>
+</manifest>

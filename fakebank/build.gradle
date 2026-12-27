@@ -1,0 +1,8 @@
+// Test app only. Shows USSD dialogs like the phone's, with a made-up bank behind them.
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.github.yohannestz.fakebank'
+    compileSdk 36
+    defaultConfig { applicationId 'com.github.yohannestz.fakebank'; minSdk 26; targetSdk 35; versionCode 1; versionName '1' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
