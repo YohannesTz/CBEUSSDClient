@@ -1,11 +1,11 @@
-{"signature":"MEUCICWrdZFOBsTOUQrm54sgXMiKCLunadHpBmyySz/CAcx1AiEA7hNXjhHS7hf7rMpn50D0OfCHj2d1i8IxKvHGmYFf2fY=","scheme":{
- "version": "1.4",
- "code": 5,
- "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.4/CBE-USSD-1.4.apk",
- "size": 101158,
- "sha256": "dfa98a18b36cf753a6a5cb9f98c4ff2f5880f163817eeca911ec7e4f4849dc2b",
+{"signature":"MEYCIQDg4cjk9qBZZV/ZEE0iOY6kt2EKucCjH0ZhB3rC4VI2RAIhAI5jK8K0DFZCfBUlfCcfVrjHzyb15TrF05GzITd19JoX","scheme":{
+ "version": "1.5",
+ "code": 6,
+ "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.5/CBE-USSD-1.5.apk",
+ "size": 101666,
+ "sha256": "3e13fb7b1c335682a1c6c08121218a1b128b31597d1f5da136665c6a164e57d0",
  "notes": {
-  "en": "- Looks for a new version every time you open the app",
-  "am": "• መተግበሪያው በተከፈተ ቁጥር አዲስ ስሪት ይፈልጋል"
+  "en": "- If the network does not answer, the app calls the bank once more by itself",
+  "am": "• ኔትወርኩ መልስ ካልሰጠ መተግበሪያው ባንኩን አንድ ጊዜ እንደገና ይደውላል"
  }
 }}
