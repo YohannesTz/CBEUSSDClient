@@ -1,11 +1,11 @@
-{"signature":"MEUCIQCUfoKQwWMrMsdud9g0ll24aQTgrluF/GmsLP1zfc3OwAIgSHBXtfzORal5GHqRN1U+cRZY46R+5PRnYV97S9BD33c=","scheme":{
- "version": "1.1",
- "code": 2,
- "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.1/CBE-USSD-1.1.apk",
- "size": 82386,
- "sha256": "bc9afa9c7df0bae96c80784bd06e263745aa41b590b81d3f181450279cbd2e4f",
+{"signature":"MEYCIQDBrkCEEOIOrmZ174ompqS9b2PcqdmWgTcurCeyB3/3MwIhAK7EnUFGekvRFvsDoewmesScCsh84vRLY5qFejvLKD1g","scheme":{
+ "version": "1.2",
+ "code": 3,
+ "url": "https://github.com/YohannesTz/CBEUSSDClient/releases/download/v1.2/CBE-USSD-1.2.apk",
+ "size": 89722,
+ "sha256": "36d7796ed192b2dd7dbf83f7a60b04e761e501b5d2844341328918cc58079a48",
  "notes": {
-  "en": "- A timeline shows each step while the app talks to the bank, and where it stopped\n- Tells you when the network does not answer\n- Try again keeps the person and the amount\n- New versions are offered inside the app",
-  "am": "• ከባንኩ ጋር ሲገናኙ እያንዳንዱ ደረጃ እና የቆመበት ቦታ ይታያል\n• ኔትወርኩ መልስ ካልሰጠ ይነግርዎታል\n• እንደገና ሲሞክሩ ተቀባዩ እና መጠኑ እንደነበሩ ይቆያሉ\n• አዲስ ስሪት ሲኖር በመተግበሪያው ውስጥ ይቀርባል"
+  "en": "- Activity: everything you sent, by day, with the bank's own latest list\n- Tap a payment to see its reference or to send again\n- An eye shows the PIN while you type it",
+  "am": "• ታሪክ፦ የላኩት ገንዘብ ሁሉ በየቀኑ፣ ከባንኩ ዝርዝር ጋር\n• የማረጋገጫ ቁጥሩን ለማየት ወይም እንደገና ለመላክ ክፍያውን ይጫኑ\n• የዓይን ምልክቱ የሚያስገቡትን የሚስጥር ቁጥር ያሳያል"
  }
 }}
